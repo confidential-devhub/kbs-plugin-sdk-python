@@ -7,10 +7,16 @@ KBS supports external plugins that receive HTTP requests forwarded from the Key
 Broker Service, process them, and return HTTP responses. This SDK handles the
 gRPC plumbing so you only need to implement your plugin logic.
 
+## Versioning
+
+SDK versions follow `TRUSTEE_MAJOR.TRUSTEE_MINOR.SDK_PATCH`. For example,
+SDK `0.10.1` is compatible with Trustee `v0.10.x` and is the second SDK patch
+release for that Trustee minor. The supported Trustee version is recorded in
+`TRUSTEE_VERSION` at the repo root.
+
 ## Requirements
 
 - Python 3.9+
-- `curl` (for `make proto`)
 
 ## Setup
 
@@ -18,15 +24,13 @@ gRPC plumbing so you only need to implement your plugin logic.
 make dev
 ```
 
-This fetches `plugin.proto` from the trustee repository, generates gRPC stubs,
-and installs the package in editable mode with dev dependencies.
+The gRPC stubs are pre-generated and committed to this repository — no proto
+compilation step is needed to use the SDK.
 
-By default the proto is fetched from the `main` branch (the plugin interface is
-not yet in a release). To pin to a specific ref:
+To regenerate stubs from a specific Trustee ref (maintainers only):
 
 ```bash
 make proto TRUSTEE_VERSION=<tag-or-commit>
-make dev
 ```
 
 ## Usage
@@ -112,8 +116,8 @@ The `e2e/` directory contains a self-contained test harness:
 ```bash
 cd e2e
 
-make test      # insecure: KBS + echo-plugin, 4 tests
-make test-tls  # TLS: KBS verifies echo-plugin cert, same 4 tests
+make test      # insecure: KBS + echo-plugin, 5 tests
+make test-tls  # TLS: KBS verifies echo-plugin cert, same 5 tests
 ```
 
 `make test` builds a KBS image from the trustee source (first run takes several
@@ -138,9 +142,9 @@ leaf certificate pair and configures KBS to connect to the plugin over TLS.
 
 | Target | Description |
 |--------|-------------|
-| `make proto` | Fetch `plugin.proto` from trustee and regenerate gRPC stubs |
-| `make dev` | `make proto` + install package in editable mode with dev deps |
-| `make install` | `make proto` + install package |
+| `make dev` | Install package in editable mode with dev deps |
+| `make install` | Install package |
+| `make proto` | Fetch `plugin.proto` from trustee and regenerate gRPC stubs (maintainers) |
 | `make test` | Run unit tests |
 | `make clean` | Remove generated proto and stub files |
 | `make venv` | Create a local virtual environment at `venv/` |

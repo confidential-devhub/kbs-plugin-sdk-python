@@ -1,4 +1,4 @@
-TRUSTEE_VERSION ?= main
+TRUSTEE_VERSION ?= $(shell cat TRUSTEE_VERSION 2>/dev/null || echo main)
 TRUSTEE_RAW     := https://raw.githubusercontent.com/confidential-containers/trustee
 PROTO_URL       := $(TRUSTEE_RAW)/$(TRUSTEE_VERSION)/protos/plugin.proto
 PROTO_DIR       := proto
@@ -31,10 +31,10 @@ proto:
 		$(PROTO_DIR)/plugin.proto
 	sed -i.bak 's/^import plugin_pb2 as plugin__pb2/from . import plugin_pb2 as plugin__pb2/' $(STUB_DIR)/plugin_pb2_grpc.py && rm -f $(STUB_DIR)/plugin_pb2_grpc.py.bak
 
-dev: proto
+dev:
 	$(PIP) install -e ".[dev]"
 
-install: proto
+install:
 	$(PIP) install .
 
 test:
