@@ -1,0 +1,13 @@
+# Generated proto artifacts
+proto/
+src/kbs_plugin_sdk/plugin/plugin_pb2.py
+src/kbs_plugin_sdk/plugin/plugin_pb2_grpc.py
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
