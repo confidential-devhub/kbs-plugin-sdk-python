@@ -1,4 +1,4 @@
-# kbs-plugin-sdk
+# kbs-plugin-sdk-python
 
 Python SDK for building external
 [KBS](https://github.com/confidential-containers/trustee) plugins over gRPC.
