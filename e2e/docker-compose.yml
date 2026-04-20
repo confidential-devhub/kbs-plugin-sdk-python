@@ -1,0 +1,59 @@
+services:
+  # Generates token-signing keys and CA certs into the shared keys volume.
+  # Mirrors the setup service from the trustee docker-compose.yml.
+  setup:
+    image: alpine/openssl
+    entrypoint: /bin/ash
+    command: >
+      -c "
+        if [ ! -s /keys/private.key ]; then
+          /usr/bin/openssl genpkey -algorithm ed25519 > /keys/private.key &&
+          /usr/bin/openssl pkey -in /keys/private.key -pubout -out /keys/public.pub;
+        fi
+        cd /keys
+        if [ ! -s token.key ]; then
+          openssl genrsa -traditional -out ca.key 2048
+          openssl req -new -key ca.key -out ca-req.csr -subj '/O=CNCF/OU=CoCo/CN=KBS-e2e-root'
+          openssl req -x509 -days 3650 -key ca.key -in ca-req.csr -out ca-cert.pem
+          openssl ecparam -name prime256v1 -genkey -noout -out token.key
+          openssl req -new -key token.key -out token-req.csr -subj '/O=CNCF/OU=CoCo/CN=CoCo-AS'
+          openssl x509 -req -in token-req.csr -CA ca-cert.pem -CAkey ca.key -CAcreateserial -out token-cert.pem
+          cat token-cert.pem ca-cert.pem > token-cert-chain.pem
+        fi"
+    volumes:
+      - keys:/keys
+
+  echo-plugin:
+    build:
+      context: ..
+      dockerfile: e2e/Dockerfile.echo-plugin
+    environment:
+      PLUGIN_LISTEN_ADDR: "0.0.0.0:50051"
+      PLUGIN_STORE_DATA: "${PLUGIN_STORE_DATA:-false}"
+      PLUGIN_ENCRYPT_GET: "${PLUGIN_ENCRYPT_GET:-false}"
+    restart: on-failure
+
+  kbs:
+    build:
+      context: .
+      dockerfile: Dockerfile.kbs
+    command:
+      - /usr/local/bin/kbs
+      - --config-file
+      - /etc/kbs/kbs.toml
+    environment:
+      RUST_LOG: "${RUST_LOG:-info}"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/kbs-insecure.toml:/etc/kbs/kbs.toml:ro
+      - keys:/opt/confidential-containers/kbs/user-keys:ro
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      echo-plugin:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  keys:

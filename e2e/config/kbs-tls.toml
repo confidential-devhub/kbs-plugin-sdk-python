@@ -1,0 +1,25 @@
+[http_server]
+sockets = ["0.0.0.0:8080"]
+insecure_http = true
+
+[admin]
+type = "InsecureAllowAll"
+
+[attestation_service]
+type = "coco_as_builtin"
+
+[attestation_service.attestation_token_broker]
+duration_min = 5
+
+[attestation_service.attestation_token_broker.signer]
+key_path = "/opt/confidential-containers/kbs/user-keys/token.key"
+cert_path = "/opt/confidential-containers/kbs/user-keys/token-cert-chain.pem"
+
+[attestation_service.rvps_config]
+type = "BuiltIn"
+
+[[plugins]]
+name = "external"
+backends = [
+  { name = "echo-test", endpoint = "https://echo-plugin:50052", tls_mode = "tls", ca_cert_path = "/etc/kbs/certs/echo-plugin-ca.pem", timeout_ms = 5000 },
+]

@@ -1,0 +1,16 @@
+# TLS overlay — use with:
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up
+
+services:
+  echo-plugin:
+    environment:
+      PLUGIN_LISTEN_ADDR: "0.0.0.0:50052"
+      PLUGIN_TLS_CERT: "/certs/echo-plugin.crt"
+      PLUGIN_TLS_KEY: "/certs/echo-plugin.key"
+    volumes:
+      - ./certs:/certs:ro
+
+  kbs:
+    volumes:
+      - ./config/kbs-tls.toml:/etc/kbs/kbs.toml:ro
+      - ./certs:/etc/kbs/certs:ro
