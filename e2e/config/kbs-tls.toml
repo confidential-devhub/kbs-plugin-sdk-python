@@ -5,6 +5,9 @@ insecure_http = true
 [admin]
 type = "InsecureAllowAll"
 
+[attestation_token]
+insecure_key = true
+
 [attestation_service]
 type = "coco_as_builtin"
 

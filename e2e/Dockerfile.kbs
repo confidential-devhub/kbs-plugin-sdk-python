@@ -51,6 +51,11 @@ RUN git clone --depth=1 https://github.com/confidential-containers/trustee.git .
 RUN cd kbs && make AS_FEATURE=coco-as-builtin EXTERNAL_PLUGIN=true ALIYUN=${ALIYUN} ARCH=${ARCH} && \
     make ARCH=${ARCH} install-kbs
 
+# Build kbs-client for sample attestation in e2e tests.
+# Most crates are already compiled from the KBS build so this is fast.
+RUN cargo build -p kbs-client --release && \
+    install /usr/src/trustee/target/release/kbs-client /usr/local/bin/kbs-client
+
 # ubuntu:24.04
 FROM ubuntu@sha256:7c06e91f61fa88c08cc74f7e1b7c69ae24910d745357e0dfe1d2c0322aaf20f9
 ARG ARCH=x86_64
@@ -80,3 +85,4 @@ RUN apt-get update && \
     rm -rf /tmp/*
 
 COPY --from=builder /usr/local/bin/kbs /usr/local/bin/kbs
+COPY --from=builder /usr/local/bin/kbs-client /usr/local/bin/kbs-client

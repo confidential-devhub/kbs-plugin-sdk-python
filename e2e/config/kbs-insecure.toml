@@ -5,6 +5,11 @@ insecure_http = true
 [admin]
 type = "InsecureAllowAll"
 
+[attestation_token]
+# insecure_key skips cert-chain provenance checking — safe for dev/e2e with
+# the sample attester. Token signature is still validated.
+insecure_key = true
+
 [attestation_service]
 type = "coco_as_builtin"
 
