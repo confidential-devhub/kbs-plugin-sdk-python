@@ -1,0 +1,23 @@
+site_name: kbs-plugin-sdk-python
+site_description: Python SDK for building KBS external plugins over gRPC
+site_url: https://confidential-devhub.github.io/kbs-plugin-sdk-python/
+repo_url: https://github.com/confidential-devhub/kbs-plugin-sdk-python
+repo_name: confidential-devhub/kbs-plugin-sdk-python
+edit_uri: edit/main/docs/
+
+theme:
+  name: readthedocs
+
+nav:
+  - Home: index.md
+  - User Guide:
+    - Installation: user/installation.md
+    - Quick Start: user/quickstart.md
+    - Usage: user/usage.md
+    - Example Plugin: user/example.md
+    - Versioning: user/versioning.md
+  - Development:
+    - Setup: development/setup.md
+    - Testing: development/testing.md
+    - Proto Stubs: development/proto.md
+    - Release Process: development/release.md
