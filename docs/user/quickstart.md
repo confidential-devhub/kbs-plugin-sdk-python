@@ -14,7 +14,10 @@ Create `my_plugin.py`:
 
 ```python
 import asyncio
+import logging
 from kbs_plugin_sdk import PluginHandler, PluginServer, PluginRequest, PluginResponse
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
 class MyPlugin(PluginHandler):
     async def handle(self, request: PluginRequest) -> PluginResponse:
@@ -37,8 +40,8 @@ python my_plugin.py
 You will see:
 
 ```
-WARNING  ... Starting plugin server WITHOUT TLS on 0.0.0.0:50051 — insecure, do not use in production
-INFO     ... Plugin server started on 0.0.0.0:50051
+WARNING Starting plugin server WITHOUT TLS on 0.0.0.0:50051 — insecure, do not use in production
+INFO Plugin server started on 0.0.0.0:50051
 ```
 
 The TLS warning is expected for local development. See [Usage → TLS](usage.md#tls) to
